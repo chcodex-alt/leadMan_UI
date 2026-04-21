@@ -22,14 +22,21 @@ export class DatePickerComponent {
   @ViewChild('dateInput', { static: false }) dateInput!: ElementRef<HTMLInputElement>;
 
   private flatpickrInstance: flatpickr.Instance | undefined;
+  @Input() value: any;
 
+  ngOnChanges() {
+    if (this.flatpickrInstance && this.value) {
+      this.flatpickrInstance.setDate(this.value);
+    }
+  }
+  
   ngAfterViewInit() {
     this.flatpickrInstance = flatpickr(this.dateInput.nativeElement, {
       mode: this.mode,
       static: true,
       monthSelectorType: 'static',
       dateFormat: 'Y-m-d',
-      defaultDate: this.defaultDate,
+      defaultDate: this.value || this.defaultDate,
       onChange: (selectedDates, dateStr, instance) => {
         this.dateChange.emit({ selectedDates, dateStr, instance });
       }
