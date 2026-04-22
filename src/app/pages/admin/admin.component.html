@@ -1,1 +1,48 @@
- <h1>Hello</h1>
+<div class="p-6">
+
+    <!-- Title -->
+    <h2 class="text-xl font-semibold mb-4">Dashboard</h2>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- Total Leads -->
+        <div class="bg-white rounded-xl shadow p-4 border">
+            <p class="text-sm text-gray-500">Total Leads</p>
+            <h3 class="text-2xl font-bold mt-2">
+                {{ dashboardData.totalLeads }}
+            </h3>
+        </div>
+
+        <!-- Active -->
+        <div class="bg-green-50 rounded-xl shadow p-4 border border-green-200">
+            <p class="text-sm text-green-600">Active Leads</p>
+            <h3 class="text-2xl font-bold mt-2 text-green-700">
+                {{ dashboardData.activeLeads }}
+            </h3>
+        </div>
+
+        <!-- Inactive -->
+        <div class="bg-red-50 rounded-xl shadow p-4 border border-red-200">
+            <p class="text-sm text-red-600">Inactive Leads</p>
+            <h3 class="text-2xl font-bold mt-2 text-red-700">
+                {{ dashboardData.inactiveLeads }}
+            </h3>
+        </div>
+
+        <!-- Follow-up -->
+        <div class="bg-yellow-50 rounded-xl shadow p-4 border border-yellow-200">
+            <p class="text-sm text-yellow-600">Follow-up</p>
+            <h3 class="text-2xl font-bold mt-2 text-yellow-700">
+                {{ dashboardData.followUpLeads }}
+            </h3>
+        </div>
+
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center mt-6 text-gray-500">
+        Loading dashboard...
+    </div>
+
+</div>
