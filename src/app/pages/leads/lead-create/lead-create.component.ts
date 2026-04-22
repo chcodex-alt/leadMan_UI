@@ -69,8 +69,7 @@ export class LeadCreateComponent {
   }
 
   
-
-  // 🔄 RESET FORM
+ 
   resetForm() {
     this.name = '';
     this.email = '';
@@ -80,8 +79,7 @@ export class LeadCreateComponent {
     this.follow_date = '';
   }
 
-  // ❌ CANCEL
-  cancel() {
+   cancel() {
     this.resetForm();
   }
 }
