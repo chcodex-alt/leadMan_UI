@@ -10,27 +10,38 @@ import { ColDef } from 'ag-grid-community';
 
 @Component({
   selector: 'app-leads',
+  standalone: true,
   imports: [CommonModule, RouterLink, ButtonComponent, FormsModule, AgGridModule],
   templateUrl: './leads.component.html',
   styleUrl: './leads.component.css',
 })
-export class LeadsComponent {
+export class LeadsComponent implements OnInit {
 
-  leads: any[] = [];
   totalRecords = 0;
-
   currentPage = 1;
-  itemsPerPage = 1;
+  itemsPerPage = 10;
   searchTerm = '';
 
+  rowData: any[] = [];
 
-  defaultColDef = {
+  constructor(
+    private leadService: LeadsService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.loadLeads();
+  }
+
+  // 🔹 Default column config
+  defaultColDef: ColDef = {
     sortable: true,
     filter: true,
     resizable: true,
     flex: 1
   };
 
+  // 🔹 Columns
   columnDefs: ColDef[] = [
     { field: 'name', headerName: 'Name' },
     { field: 'phone', headerName: 'Phone' },
@@ -64,52 +75,47 @@ export class LeadsComponent {
 
     {
       headerName: 'Actions',
+      field: 'actions',
       pinned: 'right',
       width: 120,
       cellRenderer: () => {
         return `
           <div class="flex gap-2">
-            <button class="btn-edit">✏️</button>
-            <button class="btn-delete">🗑️</button>
+            <button class="btn-edit" data-action="edit">✏️</button>
+            <button class="btn-delete" data-action="delete">🗑️</button>
           </div>
         `;
       }
     }
   ];
 
-  rowData: any[] = [];
-  constructor(
-    private leadService: LeadsService,
-    private router: Router
-  ) { }
-
-  ngOnInit(): void {
-    this.loadLeads();
-  }
-
+  // 🔹 Load data
   loadLeads() {
     this.leadService
       .getPaginatedLeads(this.currentPage, this.itemsPerPage, this.searchTerm)
       .subscribe((res: any) => {
-        // this.leads = res.data;
-        // this.totalRecords = res.total;
         this.rowData = res.data;
         this.totalRecords = res.total;
       });
   }
 
+  // 🔹 Grid event
   onGridReady(params: any) {
     params.api.addEventListener('cellClicked', (event: any) => {
 
-      if (event.colDef.headerName === 'Actions') {
+      if (event.colDef.field === 'actions') {
 
-        const action = event.event.target.innerText;
+        const target = event.event.target;
 
-        if (action === 'Edit') {
+        const action =
+          target.getAttribute('data-action') ||
+          target.closest('button')?.getAttribute('data-action');
+
+        if (action === 'edit') {
           this.editLead(event.data);
         }
 
-        if (action === 'Delete') {
+        if (action === 'delete') {
           this.deleteLead(event.data);
         }
 
@@ -118,10 +124,12 @@ export class LeadsComponent {
     });
   }
 
+  // 🔹 Edit
   editLead(lead: any) {
-    this.router.navigateByUrl(`/admin/leads/edit/${lead.Id}`);
+    this.router.navigate(['/admin/leads/edit', lead.Id]); // ✅ FIXED
   }
 
+  // 🔹 Delete
   deleteLead(lead: any) {
     Swal.fire({
       title: 'Are you sure?',
@@ -135,7 +143,7 @@ export class LeadsComponent {
         this.leadService.deleteLead(lead.Id).subscribe(
           () => {
             Swal.fire('Deleted!', 'Lead deleted successfully', 'success');
-            this.loadLeads(); // refresh
+            this.loadLeads();
           },
           (err) => {
             Swal.fire('Error', err.error.message, 'error');
@@ -146,27 +154,14 @@ export class LeadsComponent {
     });
   }
 
-
-
-  get totalPages(): number {
-    return Math.ceil(this.totalRecords / this.itemsPerPage);
-  }
-
-  get currentItems(): any {
-    const start = (this.currentPage - 1) * this.itemsPerPage;
-    return this.leads.slice(start, start + this.itemsPerPage);
-  }
-
+  // 🔹 Pagination
   goToPage(page: number) {
-    if (page >= 1 && page <= this.totalPages) {
-      this.currentPage = page;
-      this.loadLeads();
-    }
+    this.currentPage = page;
+    this.loadLeads();
   }
 
   onSearch() {
     this.currentPage = 1;
     this.loadLeads();
   }
-
 }
