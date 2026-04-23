@@ -5,10 +5,12 @@ import { LeadsService } from '../../cors/services/leads/leads.service';
 import { CommonModule } from '@angular/common';
 import { ButtonComponent } from "../../shared/components/ui/button/button.component";
 import { FormsModule } from '@angular/forms';
+import { AgGridModule } from 'ag-grid-angular';
+import { ColDef } from 'ag-grid-community';
 
 @Component({
   selector: 'app-leads',
-  imports: [CommonModule, RouterLink, ButtonComponent , FormsModule],
+  imports: [CommonModule, RouterLink, ButtonComponent, FormsModule, AgGridModule],
   templateUrl: './leads.component.html',
   styleUrl: './leads.component.css',
 })
@@ -21,6 +23,61 @@ export class LeadsComponent {
   itemsPerPage = 1;
   searchTerm = '';
 
+
+  defaultColDef = {
+    sortable: true,
+    filter: true,
+    resizable: true,
+    flex: 1
+  };
+
+  columnDefs: ColDef[] = [
+    { field: 'name', headerName: 'Name' },
+    { field: 'phone', headerName: 'Phone' },
+    { field: 'email', headerName: 'Email' },
+    { field: 'source', headerName: 'Source' },
+
+    {
+      field: 'status',
+      headerName: 'Status',
+      cellRenderer: (params: any) => {
+        const status = params.value;
+
+        let color = '';
+        if (status === 'Active') color = 'green';
+        if (status === 'Inactive') color = 'red';
+        if (status === 'Follow-up') color = 'orange';
+
+        return `<span class="badge ${color}">${status}</span>`;
+      }
+    },
+
+    {
+      field: 'follow_date',
+      headerName: 'Follow Date',
+      valueFormatter: (params: any) => {
+        return params.value
+          ? new Date(params.value).toLocaleDateString()
+          : '-';
+      }
+    },
+
+    {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 120,
+      cellRenderer: () => {
+        return `
+          <div class="flex gap-2">
+            <button class="btn-edit">✏️</button>
+            <button class="btn-delete">🗑️</button>
+          </div>
+        `;
+      }
+    }
+  ];
+
+  rowData: any[] = [];
   constructor(
     private leadService: LeadsService,
     private router: Router
@@ -34,9 +91,31 @@ export class LeadsComponent {
     this.leadService
       .getPaginatedLeads(this.currentPage, this.itemsPerPage, this.searchTerm)
       .subscribe((res: any) => {
-        this.leads = res.data;
+        // this.leads = res.data;
+        // this.totalRecords = res.total;
+        this.rowData = res.data;
         this.totalRecords = res.total;
       });
+  }
+
+  onGridReady(params: any) {
+    params.api.addEventListener('cellClicked', (event: any) => {
+
+      if (event.colDef.headerName === 'Actions') {
+
+        const action = event.event.target.innerText;
+
+        if (action === 'Edit') {
+          this.editLead(event.data);
+        }
+
+        if (action === 'Delete') {
+          this.deleteLead(event.data);
+        }
+
+      }
+
+    });
   }
 
   editLead(lead: any) {

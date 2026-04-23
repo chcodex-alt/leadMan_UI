@@ -1,0 +1,55 @@
+.custom-grid {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  
+  /* Header */
+  .ag-theme-quartz .ag-header {
+    background: #f8fafc;
+    font-weight: 600;
+  }
+  
+  /* Row hover */
+  .ag-theme-quartz .ag-row:hover {
+    background: #f9fafb;
+  }
+  
+  /* Badge */
+  .badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  
+  .badge.green {
+    background: #dcfce7;
+    color: #166534;
+  }
+  
+  .badge.red {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  
+  .badge.orange {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  
+  /* Buttons */
+  .btn-edit {
+    background: #e0f2fe;
+    border: none;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  
+  .btn-delete {
+    background: #fee2e2;
+    border: none;
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
